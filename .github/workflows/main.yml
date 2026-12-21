@@ -8,35 +8,19 @@ jobs:
       - name: Unzip project
         run: |
           unzip -q *.zip -d project
-          DIR=$(find project -maxdepth 3 \( -name "gradlew" -o -name "package.json" \) -exec dirname {} \; | head -n 1)
-          cp -rf "$DIR"/* .
+          DIR=$(find project -maxdepth 3 -name "gradlew" -exec dirname {} \; | head -n 1)
+          cp -rf "$DIR"/. .
+          touch .env.example .env
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Build Android or Web-to-APK
+      - name: Build Debug APK
         run: |
-          if [ -f "gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            npm install
-            npm run build
-            npm install @capacitor/core @capacitor/cli @capacitor/android
-            npx cap init "Lavkush Smart India" "com.lavkush.smartindia" --web-dir=dist
-            npx cap add android
-            npx cap sync android
-            cd android && chmod +x gradlew && ./gradlew assembleDebug
-          fi
-      - name: Find and Upload APK
-        run: |
-          mkdir -p final_apk
-          find . -name "*.apk" -exec cp {} final_apk/Lavkush-Smart-India.apk \;
+          chmod +x gradlew
+          ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Lavkush-Smart-India-APK
-          path: final_apk/Lavkush-Smart-India.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
